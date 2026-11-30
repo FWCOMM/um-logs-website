@@ -10,8 +10,8 @@ const seedCalls = [
  {id:"c1",number:"C-101",title:"Traffic collision",priority:"Urgent",location:"5th & Main St",details:"Two vehicles, lanes partially blocked.",assigned:"u2"},
  {id:"c2",number:"C-102",title:"Welfare check",priority:"Routine",location:"Oakwood Apartments",details:"Caller requests a check on resident.",assigned:"u3"}
 ];
-let units = JSON.parse(localStorage.getItem("dd_units") || "null") || seedUnits;
-let calls = JSON.parse(localStorage.getItem("dd_calls") || "null") || seedCalls;
+let units = JSON.parse(localStorage.getItem("dd_units") || "[]");
+let calls = JSON.parse(localStorage.getItem("dd_calls") || "[]");
 const $ = id => document.getElementById(id);
 const unitDialog = $("unitDialog"), callDialog = $("callDialog");
 function save(){localStorage.setItem("dd_units",JSON.stringify(units));localStorage.setItem("dd_calls",JSON.stringify(calls));}
