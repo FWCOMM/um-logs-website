@@ -37,6 +37,8 @@
 
 #unitDepartment option {
     background: #14212c;
+    color: var(--text);
+}
 
 
 /* =====================================
@@ -195,6 +197,4 @@ html.furry-theme .topbar::after {
     html.furry-theme body::after {
         left: 70px;
     }
-}
-    color: var(--text);
 }
