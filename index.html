@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101923">
+  <title>DispatchDesk | Unit Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">D</div><div><strong>DispatchDesk</strong><small>OPERATIONS CONSOLE</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav active" href="#overview"><span>▦</span> Overview</a>
+    <a class="nav" href="#units"><span>◉</span> Unit Management</a>
+    <a class="nav" href="#calls"><span>▤</span> Active Calls</a>
+    <div class="sidebar-bottom">
+      <div class="connection"><span class="pulse"></span><div><b>System operational</b><small>Local demo environment</small></div></div>
+      <div class="profile"><div class="avatar">DP</div><div><b>Dispatcher</b><small>Communications</small></div><button title="Profile options">⋯</button></div>
+    </div>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="topbar">
+      <div><div class="eyebrow">DISPATCH / OPERATIONS</div><h1>Unit Management</h1><p class="subheading">Monitor field resources and coordinate active assignments.</p></div>
+      <div class="top-actions"><div class="clock"><span class="live-dot"></span><span id="clock">--:--:--</span><small>LOCAL TIME</small></div><button class="btn btn-primary" id="addUnitBtn">＋ Add unit</button></div>
+    </header>
+
+    <section class="stats" aria-label="Unit summary">
+      <article class="stat"><div class="stat-top"><span>Total units</span><span class="stat-icon">◉</span></div><strong id="totalCount">0</strong><small>Registered resources</small></article>
+      <article class="stat"><div class="stat-top"><span>Available</span><span class="stat-icon green">✓</span></div><strong id="availableCount">0</strong><small>Ready for assignment</small></article>
+      <article class="stat"><div class="stat-top"><span>En route</span><span class="stat-icon blue">↗</span></div><strong id="enrouteCount">0</strong><small>Responding to a call</small></article>
+      <article class="stat"><div class="stat-top"><span>On scene</span><span class="stat-icon amber">⌖</span></div><strong id="onsceneCount">0</strong><small>At incident location</small></article>
+    </section>
+
+    <section class="panel" id="units">
+      <div class="panel-heading"><div><div class="eyebrow">FIELD RESOURCES</div><h2>Units <span class="count-pill" id="unitPill">0</span></h2></div><button class="btn btn-quiet" id="exportBtn">↓ Export CSV</button></div>
+      <div class="toolbar"><div class="search"><span>⌕</span><input id="searchInput" placeholder="Search unit, callsign, or department..." aria-label="Search units"></div><select id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>Available</option><option>En Route</option><option>On Scene</option><option>Busy</option><option>Out of Service</option></select><select id="typeFilter" aria-label="Filter by type"><option value="All">All unit types</option><option>Patrol</option><option>Supervisor</option><option>Fire</option><option>EMS</option><option>Other</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>UNIT / CALLSIGN</th><th>TYPE</th><th>STATUS</th><th>ASSIGNMENT</th><th>LOCATION</th><th>LAST UPDATE</th><th></th></tr></thead><tbody id="unitRows"></tbody></table><div id="emptyState" class="empty hidden">No units match your filters.</div></div>
+      <div class="table-footer"><span id="showingText">Showing 0 units</span><span>Changes are saved in this browser</span></div>
+    </section>
+
+    <section class="panel calls-panel" id="calls">
+      <div class="panel-heading"><div><div class="eyebrow">INCIDENT TRACKING</div><h2>Active calls <span class="count-pill" id="callPill">0</span></h2></div><button class="btn btn-primary btn-small" id="addCallBtn">＋ Create call</button></div>
+      <div id="callsList" class="calls-list"></div>
+    </section>
+    <footer>DispatchDesk <span>•</span> Unit management prototype <span>•</span> Data stored locally in this browser</footer>
+  </main>
+
+  <dialog id="unitDialog">
+    <form id="unitForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">FIELD RESOURCES</div><h2 id="unitDialogTitle">Add unit</h2></div><button type="button" class="icon-btn close-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="unitId">
+      <label>Unit ID / Callsign<input id="unitName" required maxlength="24" placeholder="e.g. Adam-12"></label>
+      <div class="form-grid"><label>Unit type<select id="unitType"><option>Patrol</option><option>Supervisor</option><option>Fire</option><option>EMS</option><option>Other</option></select></label><label>Status<select id="unitStatus"><option>Available</option><option>En Route</option><option>On Scene</option><option>Busy</option><option>Out of Service</option></select></label></div>
+      <label>Department<input id="unitDepartment" maxlength="40" placeholder="e.g. Police Department"></label>
+      <label>Location<input id="unitLocation" maxlength="80" placeholder="e.g. Downtown / Sector 2"></label>
+      <label>Assignment<input id="unitAssignment" maxlength="100" placeholder="Call number or brief assignment"></label>
+      <div class="modal-actions"><button type="button" class="btn btn-quiet close-dialog">Cancel</button><button class="btn btn-primary" type="submit">Save unit</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="callDialog">
+    <form id="callForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">INCIDENT TRACKING</div><h2>Create active call</h2></div><button type="button" class="icon-btn close-dialog">×</button></div>
+      <label>Call title<input id="callTitle" required maxlength="70" placeholder="e.g. Traffic collision"></label>
+      <div class="form-grid"><label>Priority<select id="callPriority"><option>Routine</option><option>Urgent</option><option>Emergency</option></select></label><label>Call number<input id="callNumber" required maxlength="16" placeholder="e.g. C-104"></label></div>
+      <label>Location<input id="callLocation" required maxlength="100" placeholder="Street, area, or landmark"></label>
+      <label>Details<input id="callDetails" maxlength="140" placeholder="Brief incident details"></label>
+      <div class="modal-actions"><button type="button" class="btn btn-quiet close-dialog">Cancel</button><button class="btn btn-primary" type="submit">Create call</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
