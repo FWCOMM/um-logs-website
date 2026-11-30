@@ -1,47 +1,336 @@
-const seedUnits = [
- {id:"u1",name:"Adam-12",type:"Patrol",status:"Available",department:"City Police",assignment:"—",location:"Central District",updated:Date.now()-120000},
- {id:"u2",name:"Adam-14",type:"Patrol",status:"En Route",department:"City Police",assignment:"C-101 · Traffic collision",location:"5th & Main St",updated:Date.now()-60000},
- {id:"u3",name:"Lincoln-1",type:"Supervisor",status:"On Scene",department:"City Police",assignment:"C-102 · Welfare check",location:"Oakwood Apartments",updated:Date.now()-240000},
- {id:"u4",name:"Engine-3",type:"Fire",status:"Available",department:"Fire & Rescue",assignment:"—",location:"Station 3",updated:Date.now()-300000},
- {id:"u5",name:"Medic-6",type:"EMS",status:"Busy",department:"Fire & Rescue",assignment:"Hospital transport",location:"County General",updated:Date.now()-480000},
- {id:"u6",name:"Adam-18",type:"Patrol",status:"Out of Service",department:"City Police",assignment:"Maintenance",location:"Service garage",updated:Date.now()-900000}
-];
-const seedCalls = [
- {id:"c1",number:"C-101",title:"Traffic collision",priority:"Urgent",location:"5th & Main St",details:"Two vehicles, lanes partially blocked.",assigned:"u2"},
- {id:"c2",number:"C-102",title:"Welfare check",priority:"Routine",location:"Oakwood Apartments",details:"Caller requests a check on resident.",assigned:"u3"}
-];
+
 let units = JSON.parse(localStorage.getItem("dd_units") || "[]");
 let calls = JSON.parse(localStorage.getItem("dd_calls") || "[]");
+
 const $ = id => document.getElementById(id);
-const unitDialog = $("unitDialog"), callDialog = $("callDialog");
-function save(){localStorage.setItem("dd_units",JSON.stringify(units));localStorage.setItem("dd_calls",JSON.stringify(calls));}
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function statusClass(s){return s.toLowerCase().replaceAll(" ","-");}
-function timeAgo(t){let m=Math.max(0,Math.floor((Date.now()-t)/60000));return m<1?"Just now":m<60?`${m}m ago`:`${Math.floor(m/60)}h ago`;}
-function render(){
- $("totalCount").textContent=units.length;
- $("availableCount").textContent=units.filter(u=>u.status==="Available").length;
- $("enrouteCount").textContent=units.filter(u=>u.status==="En Route").length;
- $("onsceneCount").textContent=units.filter(u=>u.status==="On Scene").length;
- $("unitPill").textContent=units.length;$("callPill").textContent=calls.length;
- const q=$("searchInput").value.toLowerCase(),sf=$("statusFilter").value,tf=$("typeFilter").value;
- const shown=units.filter(u=>(sf==="All"||u.status===sf)&&(tf==="All"||u.type===tf)&&[u.name,u.department,u.location,u.assignment].join(" ").toLowerCase().includes(q));
- $("unitRows").innerHTML=shown.map(u=>`<tr><td><div class="unit-name">${esc(u.name)}</div><div class="unit-dept">${esc(u.department||"—")}</div></td><td><span class="type-tag">${esc(u.type)}</span></td><td><span class="status ${statusClass(u.status)}">${esc(u.status)}</span></td><td>${esc(u.assignment||"—")}</td><td>${esc(u.location||"—")}</td><td>${timeAgo(u.updated)}</td><td><div class="row-actions"><button class="mini-btn" data-edit="${u.id}">Edit</button><button class="mini-btn" data-status="${u.id}">Status</button></div></td></tr>`).join("");
- $("emptyState").classList.toggle("hidden",shown.length!==0);$("showingText").textContent=`Showing ${shown.length} of ${units.length} units`;
- $("callsList").innerHTML=calls.length?calls.map(c=>`<article class="call-card"><div class="call-top"><span class="call-number">${esc(c.number)}</span><span class="priority ${c.priority.toLowerCase()}">${esc(c.priority)}</span></div><h3>${esc(c.title)}</h3><div class="call-meta">⌖ ${esc(c.location)}</div><p class="call-details">${esc(c.details||"No additional details.")}</p><div class="call-actions"><select data-assign="${c.id}" aria-label="Assign unit"><option value="">Unassigned</option>${units.map(u=>`<option value="${u.id}" ${c.assigned===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select><button class="mini-btn" data-closecall="${c.id}">Close call</button></div></article>`).join(""):'<div class="no-calls">No active calls. Create a call to begin tracking an incident.</div>';
+
+const unitDialog = $("unitDialog");
+const callDialog = $("callDialog");
+
+function save() {
+    localStorage.setItem("dd_units", JSON.stringify(units));
+    localStorage.setItem("dd_calls", JSON.stringify(calls));
 }
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2300);}
-$("addUnitBtn").onclick=()=>openUnit();
-function openUnit(u){$("unitForm").reset();$("unitId").value=u?.id||"";$("unitDialogTitle").textContent=u?"Edit unit":"Add unit";if(u){$("unitName").value=u.name;$("unitType").value=u.type;$("unitStatus").value=u.status;$("unitDepartment").value=u.department;$("unitLocation").value=u.location;$("unitAssignment").value=u.assignment==="—"?"":u.assignment;}unitDialog.showModal();}
-$("unitForm").onsubmit=e=>{e.preventDefault();const id=$("unitId").value;const data={id:id||crypto.randomUUID(),name:$("unitName").value.trim(),type:$("unitType").value,status:$("unitStatus").value,department:$("unitDepartment").value.trim(),location:$("unitLocation").value.trim(),assignment:$("unitAssignment").value.trim()||"—",updated:Date.now()};if(id){units=units.map(u=>u.id===id?data:u);toast("Unit updated.");}else{units.push(data);toast("Unit added.");}save();render();unitDialog.close();};
-$("unitRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]"),status=e.target.closest("[data-status]");if(edit){openUnit(units.find(u=>u.id===edit.dataset.edit));}if(status){const u=units.find(x=>x.id===status.dataset.status);const opts=["Available","En Route","On Scene","Busy","Out of Service"];const next=opts[(opts.indexOf(u.status)+1)%opts.length];u.status=next;u.updated=Date.now();save();render();toast(`${u.name} set to ${next}.`);}});
-["searchInput","statusFilter","typeFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",render));
-$("addCallBtn").onclick=()=>{$("callForm").reset();$("callNumber").value=`C-${100+Math.floor(Math.random()*900)}`;callDialog.showModal();};
-$("callForm").onsubmit=e=>{e.preventDefault();calls.unshift({id:crypto.randomUUID(),number:$("callNumber").value.trim(),title:$("callTitle").value.trim(),priority:$("callPriority").value,location:$("callLocation").value.trim(),details:$("callDetails").value.trim(),assigned:""});save();render();callDialog.close();toast("Active call created.");};
-$("callsList").addEventListener("change",e=>{if(e.target.dataset.assign!==undefined){const c=calls.find(x=>x.id===e.target.dataset.assign);c.assigned=e.target.value;const u=units.find(x=>x.id===c.assigned);if(u){u.assignment=`${c.number} · ${c.title}`;u.status="En Route";u.updated=Date.now();}save();render();toast("Call assignment updated.");}});
-$("callsList").addEventListener("click",e=>{const b=e.target.closest("[data-closecall]");if(!b)return;const c=calls.find(x=>x.id===b.dataset.closecall);if(c?.assigned){const u=units.find(x=>x.id===c.assigned);if(u&&u.assignment.startsWith(c.number)){u.assignment="—";if(u.status==="En Route"||u.status==="On Scene")u.status="Available";u.updated=Date.now();}}calls=calls.filter(x=>x.id!==b.dataset.closecall);save();render();toast("Call closed.");});
-document.querySelectorAll(".close-dialog").forEach(b=>b.onclick=()=>{unitDialog.close();callDialog.close();});
-[unitDialog,callDialog].forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close();}));
-$("exportBtn").onclick=()=>{const rows=[["Unit","Type","Status","Department","Assignment","Location","Last updated"],...units.map(u=>[u.name,u.type,u.status,u.department,u.assignment,u.location,new Date(u.updated).toISOString()])];const csv=rows.map(r=>r.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="dispatch-units.csv";a.click();URL.revokeObjectURL(a.href);toast("Unit list exported.");};
-function tick(){$("clock").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});}
-tick();setInterval(tick,1000);render();
+
+function esc(s = "") {
+    return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function statusClass(s) {
+    return s.toLowerCase().replaceAll(" ", "-");
+}
+
+function timeAgo(t) {
+    let m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+    return m < 1 ? "Just now" : m < 60 ? `${m}m ago` : `${Math.floor(m / 60)}h ago`;
+}
+
+function render() {
+    $("totalCount").textContent = units.length;
+    $("availableCount").textContent = units.filter(u => u.status === "Available").length;
+    $("enrouteCount").textContent = units.filter(u => u.status === "En Route").length;
+    $("onsceneCount").textContent = units.filter(u => u.status === "On Scene").length;
+
+    $("unitPill").textContent = units.length;
+    $("callPill").textContent = calls.length;
+
+    const q = $("searchInput").value.toLowerCase();
+    const sf = $("statusFilter").value;
+    const tf = $("typeFilter").value;
+
+    const shown = units.filter(u =>
+        (sf === "All" || u.status === sf) &&
+        (tf === "All" || u.type === tf) &&
+        [u.name, u.department, u.location, u.assignment]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+    );
+
+    $("unitRows").innerHTML = shown.map(u => `
+        <tr>
+            <td>
+                <div class="unit-name">${esc(u.name)}</div>
+                <div class="unit-dept">${esc(u.department || "—")}</div>
+            </td>
+            <td><span class="type-tag">${esc(u.type)}</span></td>
+            <td><span class="status ${statusClass(u.status)}">${esc(u.status)}</span></td>
+            <td>${esc(u.assignment || "—")}</td>
+            <td>${esc(u.location || "—")}</td>
+            <td>${timeAgo(u.updated)}</td>
+            <td>
+                <div class="row-actions">
+                    <button class="mini-btn" data-edit="${u.id}">Edit</button>
+                    <button class="mini-btn" data-status="${u.id}">Status</button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+
+    $("emptyState").classList.toggle("hidden", shown.length !== 0);
+    $("showingText").textContent = `Showing ${shown.length} of ${units.length} units`;
+
+    $("callsList").innerHTML = calls.length
+        ? calls.map(c => `
+            <article class="call-card">
+                <div class="call-top">
+                    <span class="call-number">${esc(c.number)}</span>
+                    <span class="priority ${c.priority.toLowerCase()}">${esc(c.priority)}</span>
+                </div>
+                <h3>${esc(c.title)}</h3>
+                <div class="call-meta">⌖ ${esc(c.location)}</div>
+                <p class="call-details">${esc(c.details || "No additional details.")}</p>
+                <div class="call-actions">
+                    <select data-assign="${c.id}" aria-label="Assign unit">
+                        <option value="">Unassigned</option>
+                        ${units.map(u => `
+                            <option value="${u.id}" ${c.assigned === u.id ? "selected" : ""}>
+                                ${esc(u.name)}
+                            </option>
+                        `).join("")}
+                    </select>
+                    <button class="mini-btn" data-closecall="${c.id}">Close call</button>
+                </div>
+            </article>
+        `).join("")
+        : '<div class="no-calls">No active calls. Create a call to begin tracking an incident.</div>';
+}
+
+function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+
+    clearTimeout(toast.timer);
+
+    toast.timer = setTimeout(() => {
+        t.classList.remove("show");
+    }, 2300);
+}
+
+$("addUnitBtn").onclick = () => openUnit();
+
+function openUnit(u) {
+    $("unitForm").reset();
+
+    $("unitId").value = u?.id || "";
+    $("unitDialogTitle").textContent = u ? "Edit unit" : "Add unit";
+
+    if (u) {
+        $("unitName").value = u.name;
+        $("unitType").value = u.type;
+        $("unitStatus").value = u.status;
+        $("unitDepartment").value = u.department;
+        $("unitLocation").value = u.location;
+        $("unitAssignment").value = u.assignment === "—" ? "" : u.assignment;
+    }
+
+    unitDialog.showModal();
+}
+
+$("unitForm").onsubmit = e => {
+    e.preventDefault();
+
+    const id = $("unitId").value;
+
+    const data = {
+        id: id || crypto.randomUUID(),
+        name: $("unitName").value.trim(),
+        type: $("unitType").value,
+        status: $("unitStatus").value,
+        department: $("unitDepartment").value.trim(),
+        location: $("unitLocation").value.trim(),
+        assignment: $("unitAssignment").value.trim() || "—",
+        updated: Date.now()
+    };
+
+    if (id) {
+        units = units.map(u => u.id === id ? data : u);
+        toast("Unit updated.");
+    } else {
+        units.push(data);
+        toast("Unit added.");
+    }
+
+    save();
+    render();
+    unitDialog.close();
+};
+
+$("unitRows").addEventListener("click", e => {
+    const edit = e.target.closest("[data-edit]");
+    const status = e.target.closest("[data-status]");
+
+    if (edit) {
+        openUnit(units.find(u => u.id === edit.dataset.edit));
+    }
+
+    if (status) {
+        const u = units.find(x => x.id === status.dataset.status);
+
+        const opts = [
+            "Available",
+            "En Route",
+            "On Scene",
+            "Busy",
+            "Out of Service"
+        ];
+
+        const next = opts[(opts.indexOf(u.status) + 1) % opts.length];
+
+        u.status = next;
+        u.updated = Date.now();
+
+        save();
+        render();
+
+        toast(`${u.name} set to ${next}.`);
+    }
+});
+
+["searchInput", "statusFilter", "typeFilter"].forEach(id => {
+    $(id).addEventListener(
+        id === "searchInput" ? "input" : "change",
+        render
+    );
+});
+
+$("addCallBtn").onclick = () => {
+    $("callForm").reset();
+    $("callNumber").value = `C-${100 + Math.floor(Math.random() * 900)}`;
+    callDialog.showModal();
+};
+
+$("callForm").onsubmit = e => {
+    e.preventDefault();
+
+    calls.unshift({
+        id: crypto.randomUUID(),
+        number: $("callNumber").value.trim(),
+        title: $("callTitle").value.trim(),
+        priority: $("callPriority").value,
+        location: $("callLocation").value.trim(),
+        details: $("callDetails").value.trim(),
+        assigned: ""
+    });
+
+    save();
+    render();
+    callDialog.close();
+
+    toast("Active call created.");
+};
+
+$("callsList").addEventListener("change", e => {
+    if (e.target.dataset.assign !== undefined) {
+        const c = calls.find(x => x.id === e.target.dataset.assign);
+
+        c.assigned = e.target.value;
+
+        const u = units.find(x => x.id === c.assigned);
+
+        if (u) {
+            u.assignment = `${c.number} · ${c.title}`;
+            u.status = "En Route";
+            u.updated = Date.now();
+        }
+
+        save();
+        render();
+
+        toast("Call assignment updated.");
+    }
+});
+
+$("callsList").addEventListener("click", e => {
+    const b = e.target.closest("[data-closecall]");
+
+    if (!b) return;
+
+    const c = calls.find(x => x.id === b.dataset.closecall);
+
+    if (c?.assigned) {
+        const u = units.find(x => x.id === c.assigned);
+
+        if (u && u.assignment.startsWith(c.number)) {
+            u.assignment = "—";
+
+            if (u.status === "En Route" || u.status === "On Scene") {
+                u.status = "Available";
+            }
+
+            u.updated = Date.now();
+        }
+    }
+
+    calls = calls.filter(x => x.id !== b.dataset.closecall);
+
+    save();
+    render();
+
+    toast("Call closed.");
+});
+
+document.querySelectorAll(".close-dialog").forEach(b => {
+    b.onclick = () => {
+        unitDialog.close();
+        callDialog.close();
+    };
+});
+
+[unitDialog, callDialog].forEach(d => {
+    d.addEventListener("click", e => {
+        if (e.target === d) d.close();
+    });
+});
+
+$("exportBtn").onclick = () => {
+    const rows = [
+        ["Unit", "Type", "Status", "Department", "Assignment", "Location", "Last updated"],
+        ...units.map(u => [
+            u.name,
+            u.type,
+            u.status,
+            u.department,
+            u.assignment,
+            u.location,
+            new Date(u.updated).toISOString()
+        ])
+    ];
+
+    const csv = rows.map(r =>
+        r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")
+    ).join("\n");
+
+    const a = document.createElement("a");
+
+    a.href = URL.createObjectURL(
+        new Blob([csv], { type: "text/csv" })
+    );
+
+    a.download = "dispatch-units.csv";
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+
+    toast("Unit list exported.");
+};
+
+function tick() {
+    $("clock").textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+}
+
+tick();
+setInterval(tick, 1000);
+
+render();
