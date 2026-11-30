@@ -52,6 +52,12 @@ async function checkDiscordLogin() {
 	        $("profileAvatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${extension}?size=64`;
 	        $("profileAvatar").hidden = false;
 	        $("profileInitials").hidden = true;
+			console.log("Discord user:", user);
+			console.log("Avatar URL:", $("profileAvatar").src);
+
+			$("profileAvatar").onerror = () => {
+				console.error("Discord avatar failed to load:", $("profileAvatar").src);
+			};
         } else {
 	        $("profileAvatar").hidden = true;
 	        $("profileInitials").hidden = false;
