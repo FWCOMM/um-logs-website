@@ -8,6 +8,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="loginGate" class="login-gate">
+    <div class="login-card">
+      <div class="brand-mark login-mark">D</div>
+      <div class="eyebrow">DISPATCH OPERATIONS</div>
+      <h1>Welcome to DispatchDesk</h1>
+      <p>Sign in with your Discord account to access the unit management dashboard.</p>
+      <button id="discordLoginBtn" class="discord-login"><span class="discord-logo">◉</span> Continue with Discord</button>
+      <small>Authentication handled securely by Discord OAuth2.</small>
+    </div>
+  </div>
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">D</div><div><strong>DispatchDesk</strong><small>OPERATIONS CONSOLE</small></div></div>
     <div class="nav-label">WORKSPACE</div>
@@ -16,7 +26,7 @@
     <a class="nav" href="#calls"><span>▤</span> Active Calls</a>
     <div class="sidebar-bottom">
       <div class="connection"><span class="pulse"></span><div><b>System operational</b><small>Local demo environment</small></div></div>
-      <div class="profile"><div class="avatar">DP</div><div><b>Dispatcher</b><small>Communications</small></div><button title="Profile options">⋯</button></div>
+      <div class="profile"><img id="profileAvatar" class="avatar profile-image" alt="Discord avatar" hidden><div id="profileInitials" class="avatar">?</div><div class="profile-info"><b id="profileName">Not signed in</b><small>Discord account</small></div><button id="logoutBtn" title="Sign out">↪</button></div>
     </div>
   </aside>
 
