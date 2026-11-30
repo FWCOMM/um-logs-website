@@ -47,9 +47,14 @@ async function checkDiscordLogin() {
         $("profileInitials").textContent = (user.username || "?").slice(0, 2).toUpperCase();
 
         if (user.avatar) {
-            $("profileAvatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
-            $("profileAvatar").hidden = false;
-            $("profileInitials").hidden = true;
+	        const extension = user.avatar.startsWith("a_") ? "gif" : "png";
+
+	        $("profileAvatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${extension}?size=64`;
+	        $("profileAvatar").hidden = false;
+	        $("profileInitials").hidden = true;
+        } else {
+	        $("profileAvatar").hidden = true;
+	        $("profileInitials").hidden = false;
         }
     } catch (error) {
         console.error("Discord login error:", error);
