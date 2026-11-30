@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101923">
   <title>Fort Worth Communications | Unit Management</title>
+  <script>
+    if (localStorage.getItem("fw_furry_mode") === "enabled") {
+        document.documentElement.classList.add("furry-theme");
+    }
+  </script>
+
   <link rel="stylesheet" href="style.css">
   <script>
     const MAINTENANCE_MODE = false;
