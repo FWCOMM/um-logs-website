@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furry Detected | Fort Worth Communication</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080f1a;
+            color: #eaf3ff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 30%, #123b70 0%, transparent 35%),
+                radial-gradient(circle at 80% 70%, #102c50 0%, transparent 35%);
+            z-index: -1;
+        }
+
+        .paw {
+            position: absolute;
+            color: #2479d9;
+            opacity: 0.12;
+            font-size: 70px;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            padding: 45px 30px;
+            background: rgba(15, 29, 47, 0.95);
+            border: 1px solid #24558a;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(24, 112, 220, 0.2);
+        }
+
+        .character {
+            font-size: 100px;
+            margin-bottom: 15px;
+            animation: bounce 1.5s infinite;
+        }
+
+        h1 {
+            color: #3995ff;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            color: #c4d5e8;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .warning {
+            margin: 25px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #142c49;
+            border: 1px solid #2879c9;
+            color: #69b2ff;
+            font-weight: bold;
+        }
+
+        .countdown {
+            font-size: 15px;
+            color: #9db5ce;
+            margin-top: 20px;
+        }
+
+        #timer {
+            color: #3995ff;
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #247fe0;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #439aff;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #657d98;
+            font-size: 12px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-10deg); }
+            50% { transform: translateY(-25px) rotate(10deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background"></div>
+
+    <div class="paw" style="top: 10%; left: 10%;">🐾</div>
+    <div class="paw" style="top: 20%; right: 12%;">🐾</div>
+    <div class="paw" style="bottom: 15%; left: 15%;">🐾</div>
+    <div class="paw" style="bottom: 10%; right: 10%;">🐾</div>
+
+    <main class="container">
+        <div class="character">🐺</div>
+
+        <h1>FURRY DETECTED!</h1>
+
+        <p class="message">
+            Uh oh... it appears you've entered a restricted area.
+            <br>
+            Our furry detection system has identified you.
+        </p>
+
+        <div class="warning">
+            🐾 FURRY VIRUS SUCCESSFULLY INSTALLED 🐾
+        </div>
+
+        <p class="message">
+            Don't panic. Our dispatchers have been notified.
+            Please remain pawsitive.
+        </p>
+
+        <div class="countdown">
+            Returning to dispatch in
+            <br>
+            <span id="timer">5</span> seconds...
+        </div>
+
+        <button onclick="goBack()">
+            Return to Dispatch Now
+        </button>
+
+        <footer>
+            FORT WORTH COMMUNICATION
+            <br>
+            Connecting Fort Worth, One Log at a Time.
+        </footer>
+    </main>
+
+    <script>
+        let seconds = 5;
+
+        function goBack() {
+            window.location.replace("./index.html");
+        }
+
+        const timer = document.getElementById("timer");
+
+        const countdown = setInterval(() => {
+            seconds--;
+            timer.textContent = seconds;
+
+            if (seconds <= 0) {
+                clearInterval(countdown);
+                goBack();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
