@@ -14,3 +14,28 @@
 .profile-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 [hidden]{display:none!important}
+
+/* Department dropdown in the Add/Edit Unit form */
+#unitDepartment {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+    background: #0c1720;
+    color: var(--text);
+    border: 1px solid #2b3c49;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+#unitDepartment:focus {
+    border-color: var(--blue);
+}
+
+#unitDepartment option {
+    background: #14212c;
+    color: var(--text);
+}
