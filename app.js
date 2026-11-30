@@ -6,7 +6,6 @@ const unitDialog = $("unitDialog"), callDialog = $("callDialog");
 // Set this to your deployed Cloudflare Worker URL (no trailing slash).
 const AUTH_API = "https://fwcommdiscord.hunterzombiez32.workers.dev";
 const AUTH_TOKEN_KEY = "dispatchdesk_auth_token";
-const SUPERVISOR_IDS = ["990027512224579685"];
 
 async function checkDiscordLogin() {
     const gate = $("loginGate");
@@ -45,11 +44,8 @@ async function checkDiscordLogin() {
 
         gate.classList.add("hidden");
         const user = data.user;
-        const isSupervisor = SUPERVISOR_IDS.includes(String(user.id));
-
         $("profileName").textContent = user.global_name || user.username;
         $("profileInitials").textContent = (user.username || "?").slice(0, 2).toUpperCase();
-        $("profileRole").textContent = isSupervisor ? "Supervisor" : "Dispatcher";
 
         const avatar = $("profileAvatar");
 
