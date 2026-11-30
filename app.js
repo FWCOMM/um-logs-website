@@ -44,10 +44,9 @@ async function checkDiscordLogin() {
 
         gate.classList.add("hidden");
         const user = data.user;
+		const isSupervisor = SUPERVISOR_IDS.includes(String(user.id));
         $("profileName").textContent = user.global_name || user.username;
         $("profileInitials").textContent = (user.username || "?").slice(0, 2).toUpperCase();
-
-		const isSupervisor = SUPERVISOR_IDS.includes(String(user.id));
 		$("profileRole").textContent = isSupervisor ? "Supervisor" : "Dispatcher";
 
 		const avatar = $("profileAvatar");
