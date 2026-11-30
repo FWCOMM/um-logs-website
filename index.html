@@ -63,7 +63,7 @@
       <input type="hidden" id="unitId">
       <label>Unit ID / Callsign<input id="unitName" required maxlength="24" placeholder="e.g. Adam-12"></label>
       <div class="form-grid"><label>Unit type<select id="unitType"><option>Patrol</option><option>Supervisor</option><option>Fire</option><option>EMS</option><option>Other</option></select></label><label>Status<select id="unitStatus"><option>Available</option><option>En Route</option><option>On Scene</option><option>Busy</option><option>Out of Service</option></select></label></div>
-      <label>Department<input id="unitDepartment" maxlength="40" placeholder="e.g. Police Department"></label>
+      <div class="form-group"><label for="unitDepartment">Department</label><select id="unitDepartment" required><option value="TCSO">TCSO</option><option value="DPS">DPS</option></select></div>
       <label>Location<input id="unitLocation" maxlength="80" placeholder="e.g. Downtown / Sector 2"></label>
       <label>Assignment<input id="unitAssignment" maxlength="100" placeholder="Call number or brief assignment"></label>
       <div class="modal-actions"><button type="button" class="btn btn-quiet close-dialog">Cancel</button><button class="btn btn-primary" type="submit">Save unit</button></div>
