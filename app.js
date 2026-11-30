@@ -5,6 +5,7 @@ const unitDialog = $("unitDialog"), callDialog = $("callDialog");
 // Set this to your deployed Cloudflare Worker URL (no trailing slash).
 const AUTH_API = "https://fwcommdiscord.hunterzombiez32.workers.dev";
 const AUTH_TOKEN_KEY = "dispatchdesk_auth_token";
+const SUPERVISOR_IDS = ["990027512224579685"]
 
 async function checkDiscordLogin() {
     const gate = $("loginGate");
