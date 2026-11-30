@@ -37,5 +37,164 @@
 
 #unitDepartment option {
     background: #14212c;
+
+
+/* =====================================
+   FURRY MODE THEME
+===================================== */
+
+html.furry-theme {
+    --bg: #081321;
+    --sidebar: #0c1b30;
+    --panel: #102541;
+    --panel2: #173657;
+    --line: #24558a;
+    --text: #eaf3ff;
+    --muted: #9ab7d6;
+    --blue: #3995ff;
+    --green: #35c58a;
+    --amber: #e9ad4d;
+    --red: #ef6b72;
+}
+
+html.furry-theme body {
+    background:
+        radial-gradient(ellipse at 80% 10%, #153b68 0%, transparent 40%),
+        var(--bg);
+}
+
+html.furry-theme .sidebar {
+    background: linear-gradient(180deg, #102b4b, #0c1b30);
+    border-right-color: #24558a;
+}
+
+html.furry-theme .brand-mark {
+    background: linear-gradient(135deg, #3995ff, #174b91);
+    border: 1px solid #65b2ff;
+    box-shadow: 0 0 15px #3995ff55;
+}
+
+html.furry-theme .nav.active {
+    background: #194778;
+    color: white;
+    box-shadow: inset 3px 0 #3995ff;
+}
+
+html.furry-theme .nav:hover {
+    background: #163656;
+    color: white;
+}
+
+html.furry-theme .stat,
+html.furry-theme .panel {
+    background: linear-gradient(145deg, #122b49, #0e2037);
+    border-color: #24558a;
+    box-shadow: 0 5px 20px #0003;
+}
+
+html.furry-theme .stat-icon {
+    color: #70b8ff;
+}
+
+html.furry-theme .count-pill {
+    background: #1d4774;
+    color: #a9d5ff;
+}
+
+html.furry-theme .btn-primary {
+    background: linear-gradient(135deg, #3995ff, #1766bd);
+    border-color: #3995ff;
+}
+
+html.furry-theme .btn-primary:hover {
+    box-shadow: 0 0 15px #3995ff66;
+}
+
+html.furry-theme .table-wrap thead {
+    background: #173657;
+}
+
+html.furry-theme tbody tr:hover {
+    background: #173657;
+}
+
+html.furry-theme .call-card {
+    background: #0b1b30;
+    border-color: #24558a;
+}
+
+html.furry-theme .search,
+html.furry-theme .toolbar select {
+    background: #0a192b;
+    border-color: #24558a;
+}
+
+html.furry-theme dialog {
+    background: #102541;
+    border-color: #3995ff;
+}
+
+html.furry-theme .login-card {
+    background: #102541;
+    border-color: #3995ff;
+    box-shadow: 0 0 45px #3995ff33;
+}
+
+html.furry-theme .login-mark {
+    background: linear-gradient(135deg, #3995ff, #174b91);
+}
+
+/* Decorative paw prints */
+
+html.furry-theme body::before {
+    content: "🐾";
+    position: fixed;
+    top: 110px;
+    right: 35px;
+    font-size: 75px;
+    opacity: 0.09;
+    pointer-events: none;
+    z-index: 0;
+    transform: rotate(20deg);
+}
+
+html.furry-theme body::after {
+    content: "🐾";
+    position: fixed;
+    bottom: 25px;
+    left: 265px;
+    font-size: 55px;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+    transform: rotate(-20deg);
+}
+
+/* Furry mode indicator */
+
+html.furry-theme .topbar::after {
+    content: "🐾 FURRY MODE";
+    display: inline-block;
+    position: fixed;
+    right: 20px;
+    bottom: 15px;
+    z-index: 20;
+    padding: 8px 13px;
+    border: 1px solid #3995ff;
+    border-radius: 20px;
+    background: #102541;
+    color: #70b8ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px #3995ff33;
+    pointer-events: none;
+}
+
+@media(max-width:700px) {
+    html.furry-theme body::after {
+        left: 70px;
+    }
+}
     color: var(--text);
 }
