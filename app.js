@@ -46,12 +46,12 @@ async function checkDiscordLogin() {
         $("profileName").textContent = user.global_name || user.username;
         $("profileInitials").textContent = (user.username || "?").slice(0, 2).toUpperCase();
 
-        if (user.avatar) {
-	        const extension = user.avatar.startsWith("a_") ? "gif" : "png";
-
-	        $("profileAvatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${extension}?size=64`;
-	        $("profileAvatar").hidden = false;
-	        $("profileInitials").hidden = true;
+		const avatar = $("profileAvatar");
+		
+		if (user.avatar) {
+	        avatar.src = user.avatar;
+			avatar.hidden = false;
+			$("profileInitials").hidden = true;
 			console.log("Discord user:", user);
 			console.log("Avatar URL:", $("profileAvatar").src);
 
@@ -59,8 +59,8 @@ async function checkDiscordLogin() {
 				console.error("Discord avatar failed to load:", $("profileAvatar").src);
 			};
         } else {
-	        $("profileAvatar").hidden = true;
-	        $("profileInitials").hidden = false;
+	        avatar.hidden = true;
+			$("profileInitials").hidden = false;
         }
     } catch (error) {
         console.error("Discord login error:", error);
