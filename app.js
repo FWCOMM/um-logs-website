@@ -47,6 +47,9 @@ async function checkDiscordLogin() {
         $("profileName").textContent = user.global_name || user.username;
         $("profileInitials").textContent = (user.username || "?").slice(0, 2).toUpperCase();
 
+		const isSupervisor = SUPERVISOR_IDS.includes(String(user.id));
+		$("profileRole").textContent = isSupervisor ? "Supervisor" : "Dispatcher";
+
 		const avatar = $("profileAvatar");
 		
 		if (user.avatar) {
